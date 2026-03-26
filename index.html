@@ -4,45 +4,59 @@
         <style>
               body  {
 			display: flex;
-			align-items: center;
-			justify-content: center;
-			height: 100vh;
-			font-family: Arial;
-			background: #ccc
-		}
+        		align-items: center;
+        		justify-content: center;
+        		height: 100vh;
+       			 margin: 0; /* Remove margens padrão do navegador */
+        		font-family: Arial, sans-serif;
+        		background: #ccc;
 
 		div {
 			display: flex;
-			flex-direction: column;
-			width: 400px;
-			border: 1px solid #fafafa;
-			padding: 15px 25px;
-			border-radius: 10px;
-			background: #fafafa
-		}
+       			flex-direction: column;
+        		align-items: stretch; /* Garante que os itens ocupem a largura da div */
+       			 width: 100%;
+       			 max-width: 400px; /* Largura máxima para não ficar gigante em telas grandes */
+        		border: 1px solid #fafafa;
+        		padding: 20px 30px;
+       			border-radius: 10px;
+        		background: #fafafa;
+        		box-shadow: 0 10px 25px rgba(0,0,0,0.1); /* Sombra para dar profundidade */		}
 
 		h1 {
-			text-align: center
+			text-align: center;
+        		margin-top: 0;
 		}
+		label {
+        		margin-bottom: 5px;
+        		font-weight: bold;
+    }
 		
 		input {
-			height:  25px;
-			margin-bottom: 10px;
-			padding: 0 5px;
-		}
+			height: 35px; /* Aumentei um pouco para facilitar o clique */
+        		margin-bottom: 15px;
+       			 padding: 0 10px;
+        		border: 1px solid #ddd;
+        		border-radius: 5px;
+        		/* ISSO RESOLVE O PROBLEMA DA LINHA BRANCA: */
+        		box-sizing: border-box;		}
 		
 		button {
 			height: 50px;
-			font-size: 15px;
-			text-transform: uppercase; 
-			font-weight: 700;
-			margin: 15px 0;
-			border: 0;
-			border-radius: 10px;
-			background: #020c81;
-			color: #fff; 
-			cursor: pointer
+      			font-size: 15px;
+        		text-transform: uppercase; 
+        		font-weight: 700;
+       			margin-top: 10px;
+        		border: 0;
+        		border-radius: 10px;
+       			background: #020c81;
+        		color: #fff; 
+        		cursor: pointer;
+        		transition: background 0.3s;		
 		}
+
+		button:hover {
+       			 background: #0314ab; /* Efeito ao passar o mouse */
 				
         </style>
 </head>
@@ -60,57 +74,56 @@
         </div>
 
 	<script>
-		var calcular = document.getElementById("calcular");
+		var btnCalcular = document.getElementById("calcular");
 
-		calcular.addEventListener("click", () => {
+		btnCalcular.addEventListener("click", () => {
 		
-		//obter altura
-		var altura = +document.getElementById("altura").value;
+			// 1. Obter altura e garantir que é um número (usando parseFloat)
+			var alturaInput = document.getElementById("altura").value;
+			var altura = parseFloat(alturaInput);
 
-		//obter peso
-		var peso = +document.getElementById("peso").value;
+			// 2. Obter peso e garantir que é um número
+			var peso = parseFloat(document.getElementById("peso").value);
 
-		// calcular o IMC, utilizando a altura e o peso informados
-		var imc = peso / (altura * altura);
+			// 3. Validação básica (evitar campos vazios)
+			if (isNaN(altura) || isNaN(peso) || altura <= 0 || peso <= 0) {
+				alert("Por favor, digite valores válidos para altura e peso.");
+				return; // Para a execução aqui
+			}
 
-		// com o IMC calculado, encontrar a situação na tabela. Se o resultado for: 
-		var situacao = "";
+			// --- A CORREÇÃO ESTÁ AQUI ---
+			// 4. Converter centímetros para metros, se necessário.
+			// Supomos que se a altura for maior que 3, foi digitada em cm (ex: 175).
+			if (altura > 3) {
+				altura = altura / 100;
+			}
+			// ----------------------------
 
-		//abaixo de 17 então a situação é Muito abaixo do peso
-		if (imc < 17)
-			situacao = "Muito abaixo do peso";
-		
-		//entre 17 e 18,49 então a situação é abaixo do peso
-		else if (imc >= 17 && imc <= 18.49)
-			situacao = "Abaixo do peso";
+			// 5. Calcular o IMC
+			var imc = peso / (altura * altura);
+
+			// 6. Encontrar a situação
+			var situacao = "";
+
+			if (imc < 17)
+				situacao = "Muito abaixo do peso";
+			else if (imc >= 17 && imc <= 18.49)
+				situacao = "Abaixo do peso";
+			else if (imc >= 18.5 && imc <= 24.99)
+				situacao = "Peso normal";
+			else if (imc >= 25 && imc <= 29.99)
+				situacao = "Acima do peso";
+			else if (imc >= 30 && imc <= 34.99)
+				situacao = "Obesidade I";
+			else if (imc >= 35 && imc <= 39.99)
+				situacao = "Obesidade II (severa)";
+			else if (imc >= 40)
+				situacao = "Obesidade III (mórbida)";
 			
-		//entre 18,50 e 24,99  então a situação é Peso normal
-		else if (imc >= 18.5 && imc <= 24.99)
-			situacao = "Peso normal";
- 		
-		//entre 25 e 29,99 então a situação é Acima do peso
-		else if (imc >= 25 && imc <= 29.99)
-			situacao = "Acima do peso";
-
-		//entre 30 e 34,99 então situação é Obesidade I
-		else if (imc >= 30 && imc <= 34.99)
-			situacao = "Obesidade I";
-
-		//entre 35 e 39,99 então a situação é Obesidade II (severa)
-		else if (imc >= 35 && imc <= 39.99)
-			situacao = "Obesidade II (severa)";
-
-		//acima de 40 então a situação é Obesidade III (mórbida)
-		else if (imc >= 40)
-			situacao = "Obesidade III (mórbida)";
-		
-		//exibir situação
-		alert(situacao);
-	});
-	
+			// 7. Exibir situação e o valor do IMC formatado (opcional)
+			alert("Seu IMC é: " + imc.toFixed(2) + "\nSituação: " + situacao);
+		});
 	</script>
-
-
 
 
 </body>
